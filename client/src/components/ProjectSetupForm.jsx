@@ -28,7 +28,7 @@ export default function ProjectSetupForm({ onReview, onDetailsChange }) {
   const [clips, setClips] = useState([])
   const [referenceLink, setReferenceLink] = useState('')
   const [editingPrompt, setEditingPrompt] = useState('')
-  const [duration, setDuration] = useState('93')
+  const [duration, setDuration] = useState('90')
   const [errors, setErrors] = useState({})
 
   function markProjectChanged(fieldName) {
