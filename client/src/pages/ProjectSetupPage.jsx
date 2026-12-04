@@ -114,7 +114,7 @@ export default function ProjectSetupPage() {
                 createdProject={createdProject}
                 apiError={apiError}
               />
-              <p className="privacy-note flex items-start gap-2"><ShieldCheck size={16} /><span>Video files stay on your device. Creating a project sends its details to the server, where they are kept until the server restarts.</span></p>
+              <p className="privacy-note flex items-start gap-2"><ShieldCheck size={16} /><span>Video files stay on your device. Creating a project saves its details in the server's database, where they remain after the server restarts.</span></p>
             </aside>
           </div>
           <footer className="page-footer flex items-center justify-between gap-3"><span>A little inspiration goes a long way.</span><span>Vlogit.ai · Made for your moments</span></footer>

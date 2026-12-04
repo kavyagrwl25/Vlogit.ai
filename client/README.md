@@ -1,6 +1,6 @@
 # Vlogit.ai
 
-A React + JavaScript + Vite + Tailwind CSS app for preparing, reviewing, and creating a vlog project. Phase 2 sends metadata to an Express server. Video files remain on your device; uploads, AI calls, and video rendering belong to future phases.
+A React + JavaScript + Vite + Tailwind CSS app for preparing, reviewing, and creating a vlog project. Phase 3 sends metadata to an Express server backed by PostgreSQL. Video files remain on your device; uploads, AI calls, and video rendering belong to future phases.
 
 ## Run locally
 
@@ -39,4 +39,4 @@ You can add or remove clips and edit any input. The form calls `onDetailsChange`
 
 After review, **Create Project** sends clip names, the reference link, prompt, and duration to the backend configured in `VITE_API_URL`. The form is disabled while the request is pending, including file drops. Success shows the generated project ID and Awaiting Upload status. Another creation is disabled until you edit and review the details again; failed requests can be retried.
 
-Browser state clears on refresh. Created metadata remains in server memory until the server restarts. Files are selected locally and never uploaded. File validation checks the MP4 filename extension; it does not decode or inspect video contents. YouTube validation checks the URL format; it does not fetch the video or check availability.
+Browser state clears on refresh. Created metadata persists in PostgreSQL across backend restarts; the UI does not automatically reopen saved projects. The API accepts durations up to PostgreSQL's INTEGER limit of 2147483647 seconds and returns a field-specific error above it. Files are selected locally and never uploaded. File validation checks the MP4 filename extension; it does not decode or inspect video contents. YouTube validation checks the URL format; it does not fetch the video or check availability.

@@ -1,7 +1,4 @@
-import { randomUUID } from 'node:crypto'
-
-// Module scope keeps projects between requests. Restarting the server clears them.
-const projects = new Map()
+import * as projectRepository from '../repositories/projectRepository.js'
 
 // Match the frontend rules, including exact hostnames and an 11-character video ID.
 function isYouTubeVideoLink(value) {
@@ -24,7 +21,7 @@ function isYouTubeVideoLink(value) {
   }
 }
 
-export function createProject(request, response) {
+export async function createProject(request, response) {
   const details = request.body
   const errors = {}
 
@@ -57,6 +54,8 @@ export function createProject(request, response) {
   }
   if (!Number.isInteger(details.duration) || details.duration <= 0) {
     errors.duration = 'Duration must be a positive whole number.'
+  } else if (details.duration > 2147483647) {
+    errors.duration = 'Duration must be no greater than 2147483647 seconds (PostgreSQL INTEGER limit).'
   }
 
   if (Object.keys(errors).length > 0) {
@@ -64,22 +63,18 @@ export function createProject(request, response) {
   }
 
   // Select recognized fields explicitly; never store arbitrary client-supplied fields.
-  const project = {
-    projectId: randomUUID(),
+  const project = await projectRepository.createProject({
     clipNames: details.clipNames.map((name) => name.trim()),
     referenceLink: (details.referenceLink || '').trim(),
     editingPrompt: (details.editingPrompt || '').trim(),
     duration: details.duration,
-    status: 'AWAITING_UPLOAD',
-    createdAt: new Date().toISOString(),
-  }
+  })
 
-  projects.set(project.projectId, project)
   response.status(201).json({ success: true, message: 'Project created successfully', project })
 }
 
-export function getProjectById(request, response) {
-  const project = projects.get(request.params.projectId)
+export async function getProjectById(request, response) {
+  const project = await projectRepository.getProjectById(request.params.projectId)
   if (!project) {
     return response.status(404).json({ success: false, message: 'Project not found' })
   }

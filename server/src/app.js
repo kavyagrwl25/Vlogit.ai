@@ -6,7 +6,7 @@ const app = express()
 
 app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }))
 // strict: false lets the controller give field-specific errors for non-object JSON.
-app.use(express.json({ strict: false }))
+app.use(express.json({ strict: false })) 
 
 app.get('/api/health', (request, response) => {
   response.status(200).json({ success: true, message: 'Vlogit.AI server is running' })
