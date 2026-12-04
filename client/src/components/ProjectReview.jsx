@@ -1,7 +1,7 @@
 import { Check, Clapperboard, Clock3, FileVideo, Film, Sparkles, Youtube } from 'lucide-react'
 
-// The page supplies the last reviewed snapshot; this component only displays it.
-export default function ProjectReview({ reviewedProject, hasUnreviewedChanges }) {
+// The page owns the reviewed snapshot and creation state; this component renders them.
+export default function ProjectReview({ reviewedProject, hasUnreviewedChanges, onCreateProject, isCreating, createdProject, apiError }) {
   return (
     <section className={`review-panel ${reviewedProject ? 'is-reviewed' : ''}`} aria-labelledby="review-heading" aria-live="polite">
       <div className="review-heading flex items-center justify-between gap-3">
@@ -18,6 +18,25 @@ export default function ProjectReview({ reviewedProject, hasUnreviewedChanges })
             <div className="review-duration"><dt><Clock3 size={15} /> Final duration</dt><dd>{reviewedProject.duration} <span>seconds</span></dd></div>
           </dl>
           <p className="review-footnote">Keep refining your idea. Your clips will stay selected.</p>
+          <button
+            type="button"
+            className="review-button create-project-button"
+            onClick={onCreateProject}
+            disabled={hasUnreviewedChanges || isCreating || Boolean(createdProject)}
+            aria-busy={isCreating}
+          >
+            {isCreating ? 'Creating Project...' : createdProject ? 'Project Created' : 'Create Project'}
+          </button>
+          {hasUnreviewedChanges && <p className="field-hint">Preview your updated details before creating a project.</p>}
+          {apiError && <p className="field-error" role="alert">{apiError}</p>}
+          {createdProject && (
+            <div className="project-confirmation" role="status">
+              <p className="font-semibold">Project created successfully.</p>
+              <p>Project ID: <span>{createdProject.projectId}</span></p>
+              <p>Status: Awaiting Upload</p>
+              <p>Video files remain local. Uploads are coming in a future phase.</p>
+            </div>
+          )}
         </>
       ) : (
         <div className="review-empty">

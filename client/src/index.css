@@ -85,6 +85,12 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.8; padding: 11px 1
 .review-button:hover { background: #193d28; }
 .review-button:active { transform: translateY(1px); }
 .review-button svg { color: #c0d6b4; }
+.project-form fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+.review-button:disabled { cursor: not-allowed; opacity: .6; transform: none; }
+.review-button:disabled:hover { background: #294f37; }
+.create-project-button { margin-top: 14px; }
+.project-confirmation { margin-top: 14px; padding: 12px; background: #f1f6ea; border: 1px solid #dce7d3; border-radius: 6px; color: #465f39; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.project-confirmation p + p { margin-top: 6px; }
 .form-footer > p { font-size: 12px; color: #98a08d; margin-top: 11px; }
 .project-companion { position: sticky; top: 24px; }
 .inspiration-panel { position: relative; padding: 25px 25px 0; overflow: hidden; background: #20493c; border: 1px solid #274d3e; color: #eef3e5; border-radius: 10px; }

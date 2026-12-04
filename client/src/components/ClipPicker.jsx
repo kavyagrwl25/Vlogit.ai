@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { FileVideo, Upload, X } from 'lucide-react'
 
-export default function ClipPicker({ clips, onChange, error }) {
+export default function ClipPicker({ clips, onChange, error, disabled = false }) {
   const [isDragging, setIsDragging] = useState(false)
 
   function addClips(selectedFiles) {
-    if (selectedFiles.length === 0) return
+    if (disabled || selectedFiles.length === 0) return
 
     // Add more clips without losing the earlier selection. Ignore duplicates.
     const nextClips = [...clips]
@@ -31,7 +31,7 @@ export default function ClipPicker({ clips, onChange, error }) {
       <p className="field-hint" id="clips-hint">The moments you want to turn into a story.</p>
       <div
         className={`upload-zone relative ${isDragging ? 'is-dragging' : ''} ${error ? 'has-error' : ''}`}
-        onDragOver={(event) => { event.preventDefault(); setIsDragging(true) }}
+        onDragOver={(event) => { event.preventDefault(); if (!disabled) setIsDragging(true) }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={(event) => {
           event.preventDefault()

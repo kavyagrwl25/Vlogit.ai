@@ -1,12 +1,18 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { ChevronRight, FolderPlus, HardDrive, Leaf, Plus, ShieldCheck, Sparkles } from 'lucide-react'
 import ProjectSetupForm from '../components/ProjectSetupForm.jsx'
 import ProjectReview from '../components/ProjectReview.jsx'
+import { createProject } from '../api/projectApi.js'
 
 export default function ProjectSetupPage() {
   // Shared review state belongs here, above the form and the summary.
-  const [reviewedProject, setReviewedProject] = useState(null)
-  const [hasUnreviewedChanges, setHasUnreviewedChanges] = useState(false)
+  const [reviewedProject, setReviewedProject] = useState(null)    // 
+  const [hasUnreviewedChanges, setHasUnreviewedChanges] = useState(false) 
+  const [isCreating, setIsCreating] = useState(false)
+  const [createdProject, setCreatedProject] = useState(null)
+  const [apiError, setApiError] = useState('')
+  // A ref closes the brief gap before React renders the disabled button.
+  const creationPending = useRef(false)
 
   function handleReview(projectDetails) {
     setReviewedProject(projectDetails)
@@ -15,6 +21,26 @@ export default function ProjectSetupPage() {
 
   function handleDetailsChange() {
     setHasUnreviewedChanges(true)
+    setCreatedProject(null)
+    setApiError('')
+  }
+
+  async function handleCreateProject() {
+    if (!reviewedProject || hasUnreviewedChanges || creationPending.current || createdProject) return
+
+    creationPending.current = true
+    setIsCreating(true)
+    setApiError('')
+    try {
+      const project = await createProject(reviewedProject)
+      setCreatedProject(project)
+    } catch (error) {
+      const fieldMessages = Object.values(error.errors || {})
+      setApiError([error.message, ...fieldMessages].join(' '))
+    } finally {
+      creationPending.current = false
+      setIsCreating(false)
+    }
   }
 
   return (
@@ -60,7 +86,7 @@ export default function ProjectSetupPage() {
           </div>
 
           <div className="project-layout grid items-start">
-            <ProjectSetupForm onReview={handleReview} onDetailsChange={handleDetailsChange} />
+            <ProjectSetupForm onReview={handleReview} onDetailsChange={handleDetailsChange} disabled={isCreating} />
 
             <aside className="project-companion" aria-label="Project guide and review">
               <div className="inspiration-panel">
@@ -80,8 +106,15 @@ export default function ProjectSetupPage() {
                 <div className="inspiration-footer flex items-center gap-2"><Sparkles size={13} /> A little direction. Endless possibilities.</div>
               </div>
 
-              <ProjectReview reviewedProject={reviewedProject} hasUnreviewedChanges={hasUnreviewedChanges} />
-              <p className="privacy-note flex items-start gap-2"><ShieldCheck size={16} /><span>Just you and your ideas. Everything stays in this browser session and clears on refresh.</span></p>
+              <ProjectReview
+                reviewedProject={reviewedProject}
+                hasUnreviewedChanges={hasUnreviewedChanges}
+                onCreateProject={handleCreateProject}
+                isCreating={isCreating}
+                createdProject={createdProject}
+                apiError={apiError}
+              />
+              <p className="privacy-note flex items-start gap-2"><ShieldCheck size={16} /><span>Video files stay on your device. Creating a project sends its details to the server, where they are kept until the server restarts.</span></p>
             </aside>
           </div>
           <footer className="page-footer flex items-center justify-between gap-3"><span>A little inspiration goes a long way.</span><span>Vlogit.ai · Made for your moments</span></footer>
